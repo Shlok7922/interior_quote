@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Interior Quotation Estimator Pro</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --accent: #f59e0b;
+      --accent-hover: #d97706;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+      --success: #10b981;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; }
+    .container { max-width: 1080px; margin: 0 auto; }
+
+    header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding-bottom: 14px; border-bottom: 1px solid var(--border); margin-bottom: 14px;
+      flex-wrap: wrap; gap: 10px;
+    }
+    h1 { margin: 0; font-size: 20px; color: var(--accent); letter-spacing: 0.5px; }
+    .subtitle { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    /* PREVIOUS WORK / SAVED QUOTES BAR */
+    .history-bar {
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px 16px; margin-bottom: 18px;
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 12px;
+    }
+    .history-left {
+      display: flex; align-items: center; gap: 10px; flex: 1; min-width: 260px;
+    }
+    .history-left label {
+      margin: 0; font-size: 13px; font-weight: 700; color: var(--accent); white-space: nowrap;
+    }
+    .history-left select { flex: 1; }
+    .history-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+    .btn-outline {
+      background: var(--card); border: 1px solid var(--accent); color: var(--accent);
+      padding: 8px 14px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 13px;
+    }
+    .btn-outline.active { background: var(--accent); color: #000; }
+    .btn-save {
+      background: var(--success); border: none; color: #fff;
+      padding: 8px 14px; border-radius: 6px; cursor: pointer; font-weight: 700; font-size: 13px;
+    }
+    .btn-save:hover { filter: brightness(1.08); }
+
+    .grid { display: grid; grid-template-columns: 1fr 1.15fr; gap: 20px; }
+    @media (max-width: 850px) { .grid { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 10px; padding: 18px;
+    }
+    .card h2 {
+      margin: 0 0 14px 0; font-size: 16px; border-bottom: 1px solid var(--border);
+      padding-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+    .form-row.add-item-grid { grid-template-columns: 1.3fr 1.3fr 0.9fr 0.8fr auto; align-items: end; }
+    .form-row.add-sec-grid { grid-template-columns: 1fr auto; align-items: end; }
+    @media (max-width: 720px) {
+      .form-row, .form-row.add-item-grid, .form-row.add-sec-grid { grid-template-columns: 1fr; }
+    }
+
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    select, input {
+      width: 100%; padding: 9px 10px; border-radius: 6px;
+      border: 1px solid var(--border); background: #0f172a; color: var(--text); font-size: 14px;
+    }
+    optgroup { background: #1e293b; color: var(--accent); font-weight: 700; }
+    option { background: #0f172a; color: var(--text); font-weight: 400; }
+    input:focus, select:focus { outline: 1px solid var(--accent); border-color: var(--accent); }
+
+    .inline-select { display: flex; gap: 6px; }
+    .inline-select select { flex: 1; }
+    .quick-add-btn {
+      background: #0f172a; border: 1px solid var(--accent); color: var(--accent);
+      border-radius: 6px; padding: 0 11px; font-weight: 700; font-size: 13px;
+      cursor: pointer; white-space: nowrap;
+    }
+    .quick-add-btn:hover { background: var(--accent); color: #000; }
+
+    .calc-preview {
+      background: #0f172a; border: 1px dashed var(--border); border-radius: 6px;
+      padding: 10px 12px; margin-bottom: 12px; display: flex; justify-content: space-between;
+      font-size: 13px; color: var(--muted);
+    }
+    .calc-preview strong { color: var(--accent); font-size: 14px; }
+
+    button.primary {
+      width: 100%; padding: 11px; background: var(--accent); color: #000;
+      border: none; border-radius: 6px; font-weight: 700; font-size: 14px; cursor: pointer;
+    }
+    button.primary:hover { background: var(--accent-hover); }
+
+    .action-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+    button.whatsapp {
+      padding: 10px; background: var(--success); color: #fff; border: none;
+      border-radius: 6px; font-weight: 700; font-size: 13px; cursor: pointer;
+    }
+    button.print-btn {
+      padding: 10px; background: #3b82f6; color: #fff; border: none;
+      border-radius: 6px; font-weight: 700; font-size: 13px; cursor: pointer;
+    }
+
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13px; }
+    th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; font-size: 12px; }
+    .num { text-align: right; white-space: nowrap; }
+    .del-btn {
+      background: var(--danger); color: #fff; border: none; border-radius: 4px;
+      padding: 4px 8px; cursor: pointer; font-size: 11px; font-weight: 600;
+    }
+
+    tr.sec-group-row td {
+      background: rgba(245, 158, 11, 0.12);
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      padding: 7px 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    .summary-box {
+      background: #0f172a; border: 1px solid var(--border); border-radius: 8px;
+      padding: 14px; margin-top: 16px;
+    }
+    .sum-line { display: flex; justify-content: space-between; align-items: center; margin: 7px 0; font-size: 13px; }
+    .gst-toggle { display: flex; align-items: center; gap: 6px; cursor: pointer; color: var(--muted); }
+    .gst-toggle input { width: auto; cursor: pointer; }
+    .total-line {
+      display: flex; justify-content: space-between; margin-top: 10px; padding-top: 10px;
+      border-top: 1px dashed var(--border); font-size: 19px; font-weight: 700; color: var(--success);
+    }
+
+    .manager-panel { display: none; margin-bottom: 20px; border-color: var(--accent); }
+    .catalog-scroll {
+      max-height: 310px; overflow-y: auto; border: 1px solid var(--border);
+      border-radius: 8px; background: #0f172a; padding: 8px; margin-top: 10px;
+    }
+    .cat-sec-heading {
+      background: #1e293b; color: var(--accent); font-size: 12px; font-weight: 700;
+      padding: 6px 10px; border-radius: 5px; margin: 10px 0 6px 0;
+      text-transform: uppercase; letter-spacing: 0.5px;
+    }
+    .cat-sec-heading:first-child { margin-top: 0; }
+    .catalog-row {
+      display: grid; grid-template-columns: 1.5fr 1.2fr 0.9fr 0.8fr auto; gap: 7px;
+      align-items: center; padding: 5px 4px; border-bottom: 1px solid #1e293b;
+    }
+    @media (max-width: 720px) {
+      .catalog-row { grid-template-columns: 1fr 1fr; }
+    }
+    .catalog-row input, .catalog-row select { padding: 6px 8px; font-size: 13px; }
+    .badge-toast { font-size: 12px; color: var(--success); font-weight: 600; display: none; }
+    .client-meta { display: none; margin-bottom: 12px; font-size: 13px; }
+    .status-pill {
+      font-size: 11px; padding: 3px 8px; border-radius: 12px;
+      background: rgba(16, 185, 129, 0.15); color: var(--success); font-weight: 600;
+      display: none;
+    }
+    .sub-box {
+      background: #0f172a; border: 1px solid var(--border); border-radius: 8px;
+      padding: 12px; margin-bottom: 14px;
+    }
+    .sub-box-title {
+      font-size: 12px; font-weight: 700; color: var(--accent); margin-bottom: 10px;
+      text-transform: uppercase; letter-spacing: 0.4px;
+    }
+
+    @media print {
+      body { background: #fff; color: #000; padding: 0; }
+      .no-print, .del-btn, .manager-panel, #inputCard, .action-row, .history-bar { display: none !important; }
+      .grid { display: block; }
+      .card { background: #fff; border: none; padding: 0; }
+      header { border-bottom: 2px solid #000; }
+      h1 { color: #000; }
+      .subtitle, th { color: #444; }
+      th, td { border-bottom: 1px solid #ccc; color: #000; }
+      tr.sec-group-row td { background: #f1f5f9 !important; color: #000 !important; border-top: 1.5px solid #333; }
+      .summary-box { background: #f8fafc; border: 1px solid #ccc; color: #000; }
+      .total-line { color: #000; border-top: 1px solid #000; }
+      .client-meta { display: block; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1 id="headerTitle">INTERIOR QUOTATION ESTIMATOR</h1>
+        <div class="subtitle" id="headerSub">Section-Wise All-Inclusive Rate Calculator</div>
+      </div>
+      <button class="btn-outline no-print" id="manageBtn" onclick="toggleManager()">⚙️ Manage Sections & Items</button>
+    </header>
+
+    <!-- PREVIOUS WORK / SAVED QUOTATIONS BAR -->
+    <div class="history-bar no-print">
+      <div class="history-left">
+        <label for="savedQuotesSelect">📂 Previous Work:</label>
+        <select id="savedQuotesSelect" onchange="loadSelectedQuote()">
+          <option value="">-- New Unsaved Quote --</option>
+        </select>
+      </div>
+      <div class="history-actions">
+        <button class="btn-save" id="saveQuoteBtn" onclick="saveCurrentQuote()">💾 Save Quote</button>
+        <button class="btn-outline" style="padding:7px 12px;" onclick="startNewQuote()">+ New Quote</button>
+        <button class="del-btn" id="delQuoteBtn" style="display:none; padding:8px 11px;" title="Delete Saved Quote" onclick="deleteActiveQuote()">🗑️</button>
+      </div>
+    </div>
+
+    <!-- MANAGER PANEL: SECTIONS, ITEMS & SAVED RATES -->
+    <div class="card manager-panel no-print" id="managerPanel">
+      <h2>
+        <span>Manage Sections, Work Items & Default Rates</span>
+        <div style="display:flex; align-items:center; gap:10px;">
+          <span class="badge-toast" id="saveToast">✓ Auto-Saved</span>
+          <button class="btn-outline" style="padding:4px 10px; font-size:11px; border-color:#64748b; color:#cbd5e1;" onclick="resetDefaults()">Reset Defaults</button>
+        </div>
+      </h2>
+
+      <!-- Business Branding -->
+      <div class="form-row">
+        <div>
+          <label>Your Business Name (Shown on PDF / WhatsApp)</label>
+          <input type="text" id="bizName" placeholder="e.g., Ghuge Interiors" oninput="saveBizInfo()" />
+        </div>
+        <div>
+          <label>Contact Number (Optional)</label>
+          <input type="text" id="bizPhone" placeholder="e.g., +91 98XXXXXXXX" oninput="saveBizInfo()" />
+        </div>
+      </div>
+
+      <!-- Add New Work Item with Section Selector -->
+      <div class="sub-box">
+        <div class="sub-box-title">+ Add New Work Item (Choose Section)</div>
+        <div class="form-row add-item-grid" style="margin-bottom:0;">
+          <div>
+            <label>Section / Room</label>
+            <select id="newItemSection"></select>
+          </div>
+          <div>
+            <label>New Work Item Name</label>
+            <input type="text" id="newItemName" placeholder="e.g., Main Door Laminate, Sofa..." />
+          </div>
+          <div>
+            <label>Billing Unit</label>
+            <select id="newItemUnit">
+              <option value="sqft">Sq.Ft (W × H)</option>
+              <option value="rft">Running Ft (Rft)</option>
+              <option value="nos">Per Piece (Nos.)</option>
+            </select>
+          </div>
+          <div>
+            <label>Default Rate (₹)</label>
+            <input type="number" id="newItemRate" placeholder="1500" min="0" />
+          </div>
+          <div>
+            <button class="primary" style="padding: 9px 14px;" onclick="addCatalogItem()">+ Add</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Optional: Add Custom Room / Section -->
+      <div class="sub-box" style="margin-bottom:10px;">
+        <div class="sub-box-title">+ Add Custom Section / Room (Optional)</div>
+        <div class="form-row add-sec-grid" style="margin-bottom:0;">
+          <div>
+            <input type="text" id="newSectionName" placeholder="e.g., Balcony, Guest Bedroom, Office Cabin..." />
+          </div>
+          <div>
+            <button class="btn-outline" style="padding: 9px 16px;" onclick="addCustomSection()">+ Add Section</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Existing Saved Items Grouped by Section -->
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <label style="margin:0;">Saved Items (Edit name, move section, change unit/rate directly):</label>
+        <select id="managerSecFilter" style="width:auto; padding:5px 10px; font-size:12px;" onchange="renderCatalogManager()"></select>
+      </div>
+      <div class="catalog-scroll" id="catalogList"></div>
+    </div>
+
+    <div class="grid">
+      <!-- LEFT: CLIENT & MEASUREMENT FORM -->
+      <div class="card no-print" id="inputCard">
+        <h2>1. Client & Work Details</h2>
+
+        <div class="form-row">
+          <div>
+            <label>Client Name</label>
+            <input type="text" id="clientName" placeholder="e.g., Mr. Sharma" oninput="updateClientMeta()" />
+          </div>
+          <div>
+            <label>Site Location / Area</label>
+            <input type="text" id="siteLocation" placeholder="e.g., Badlapur / Thane" oninput="updateClientMeta()" />
+          </div>
+        </div>
+
+        <hr style="border:0; border-top:1px solid var(--border); margin: 14px 0;">
+
+        <div class="form-row">
+          <div>
+            <label>Section / Room</label>
+            <select id="sectionFilter" onchange="onSectionFilterChange()"></select>
+          </div>
+          <div>
+            <label>Work Item (Ordered by Section)</label>
+            <div class="inline-select">
+              <select id="workType" onchange="onWorkItemChange()"></select>
+              <button class="quick-add-btn" type="button" title="Add New Work Item" onclick="openQuickAdd()">+ New</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div>
+            <label>Spec / Finish Note (Optional)</label>
+            <input type="text" id="itemDesc" placeholder="e.g., Teak Laminate / Acrylic / Louvers" />
+          </div>
+          <div>
+            <label>Unit Mode</label>
+            <select id="unitMode" onchange="updateMeasurementFields()">
+              <option value="sqft">Sq.Ft (Width × Height)</option>
+              <option value="rft">Running Feet (Length)</option>
+              <option value="nos">Per Piece / Fixed (Qty)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row" id="measureRow">
+          <div>
+            <label id="dim1Label">Width / Length (ft)</label>
+            <input type="number" id="dim1" value="7" step="0.5" min="0" oninput="updateLivePreview()" />
+          </div>
+          <div id="dim2Wrap">
+            <label id="dim2Label">Height / Depth (ft)</label>
+            <input type="number" id="dim2" value="3" step="0.5" min="0" oninput="updateLivePreview()" />
+          </div>
+        </div>
+
+        <div class="form-row" style="grid-template-columns: 1fr;">
+          <div>
+            <label id="rateLabel">Your Rate (₹ / sq.ft)</label>
+            <input type="number" id="itemRate" value="1600" min="0" oninput="updateLivePreview()" />
+          </div>
+        </div>
+
+        <div class="calc-preview">
+          <span>Measure: <strong id="previewQty">21 sq.ft</strong></span>
+          <span>Exact Total: <strong id="previewAmount">₹33,600</strong></span>
+        </div>
+
+        <button class="primary" onclick="addQuoteItem()">+ Add Item to Quotation</button>
+      </div>
+
+      <!-- RIGHT: SECTION-WISE QUOTATION SUMMARY -->
+      <div class="card">
+        <h2>
+          <span>2. Quotation Summary <span class="status-pill no-print" id="loadedBadge">Loaded</span></span>
+          <button class="btn-outline no-print" style="padding:4px 10px; font-size:11px;" onclick="clearQuoteItemsOnly()">Clear Items</button>
+        </h2>
+
+        <div class="client-meta" id="clientMeta"></div>
+
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Item & Details</th>
+                <th class="num">Qty / Area</th>
+                <th class="num">Rate (₹)</th>
+                <th class="num">Amount (₹)</th>
+                <th class="no-print"></th>
+              </tr>
+            </thead>
+            <tbody id="boqBody">
+              <tr><td colspan="5" style="color:var(--muted); text-align:center; padding:20px;">Add items from the left or open a quote from Previous Work</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="summary-box">
+          <div class="sum-line">
+            <span>Total Items:</span>
+            <strong id="totalCount">0 items</strong>
+          </div>
+          <div class="sum-line">
+            <span>Subtotal:</span>
+            <strong id="subTotal">₹0</strong>
+          </div>
+          <div class="sum-line no-print">
+            <span>Extra Charges (Transport / Hardware ₹):</span>
+            <input type="number" id="extraCharges" value="0" min="0" style="width:115px; padding:4px 8px; text-align:right;" oninput="renderBOQ()" />
+          </div>
+          <div class="sum-line" id="extraPrintRow" style="display:none;">
+            <span>Extra Charges (Transport / Hardware):</span>
+            <strong id="extraPrintVal">₹0</strong>
+          </div>
+          <div class="sum-line">
+            <label class="gst-toggle">
+              <input type="checkbox" id="gstCheck" onchange="renderBOQ()" />
+              Add GST (18%)
+            </label>
+            <strong id="gstAmount">₹0</strong>
+          </div>
+          <div class="total-line">
+            <span>Final Quote:</span>
+            <span id="grandTotal">₹0</span>
+          </div>
+        </div>
+
+        <div class="action-row no-print">
+          <button class="whatsapp" onclick="copyWhatsAppQuote()">📋 Copy WhatsApp Quote</button>
+          <button class="print-btn" onclick="window.print()">🖨️ Print / Save PDF</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const defaultSections = [
+      { id: 'entry', name: 'Entry / Foyer' },
+      { id: 'living', name: 'Living Room / Hall' },
+      { id: 'kitchen', name: 'Kitchen & Dining' },
+      { id: 'master_bed', name: 'Master Bedroom' },
+      { id: 'other_bed', name: 'Other Bedroom / Kids' },
+      { id: 'bath_util', name: 'Bathroom & Utility' },
+      { id: 'general', name: 'General / Full Flat' }
+    ];
+
+    const defaultCatalog = [
+      // 1. Entry / Foyer
+      { id: 'e_safety_door', sectionId: 'entry', name: 'Safety Door', unit: 'sqft', rate: 1600 },
+      { id: 'e_main_door_lam', sectionId: 'entry', name: 'Main Door Laminate / Veneer', unit: 'sqft', rate: 850 },
+      { id: 'e_foyer_panel', sectionId: 'entry', name: 'Entrance Wall Panelling / Louvers', unit: 'sqft', rate: 650 },
+      { id: 'e_shoe_rack', sectionId: 'entry', name: 'Shoe Rack / Entry Console', unit: 'sqft', rate: 1250 },
+
+      // 2. Living Room / Hall
+      { id: 'l_tv_unit', sectionId: 'living', name: 'TV Unit / Entertainment Wall', unit: 'sqft', rate: 1150 },
+      { id: 'l_pelmet', sectionId: 'living', name: 'Curtain Pelmet / Box', unit: 'rft', rate: 450 },
+      { id: 'l_sofa_panel', sectionId: 'living', name: 'Sofa Back Wall Panelling', unit: 'sqft', rate: 650 },
+      { id: 'l_mandir', sectionId: 'living', name: 'Mandir / Pooja Unit', unit: 'sqft', rate: 1450 },
+      { id: 'l_crockery', sectionId: 'living', name: 'Crockery / Display Unit', unit: 'sqft', rate: 1350 },
+      { id: 'l_ceiling', sectionId: 'living', name: 'Living Room False Ceiling', unit: 'sqft', rate: 110 },
+
+      // 3. Kitchen & Dining
+      { id: 'k_base', sectionId: 'kitchen', name: 'Modular Kitchen (Base Cabinets)', unit: 'sqft', rate: 1850 },
+      { id: 'k_wall', sectionId: 'kitchen', name: 'Modular Kitchen (Overhead / Wall)', unit: 'sqft', rate: 1550 },
+      { id: 'k_tall', sectionId: 'kitchen', name: 'Kitchen Tall Unit / Pantry', unit: 'sqft', rate: 1750 },
+      { id: 'k_loft', sectionId: 'kitchen', name: 'Kitchen Loft Storage', unit: 'sqft', rate: 950 },
+
+      // 4. Master Bedroom
+      { id: 'm_wardrobe', sectionId: 'master_bed', name: 'Master Wardrobe', unit: 'sqft', rate: 1450 },
+      { id: 'm_loft', sectionId: 'master_bed', name: 'Master Wardrobe Loft', unit: 'sqft', rate: 950 },
+      { id: 'm_bed', sectionId: 'master_bed', name: 'Hydraulic / Storage Bed', unit: 'sqft', rate: 1300 },
+      { id: 'm_bed_back', sectionId: 'master_bed', name: 'Bed Back Panelling + Side Tables', unit: 'sqft', rate: 750 },
+      { id: 'm_dressing', sectionId: 'master_bed', name: 'Dressing Table / Mirror Unit', unit: 'sqft', rate: 1350 },
+      { id: 'm_pelmet', sectionId: 'master_bed', name: 'Bedroom Curtain Pelmet', unit: 'rft', rate: 450 },
+
+      // 5. Other Bedroom / Kids
+      { id: 'o_wardrobe', sectionId: 'other_bed', name: 'Bedroom Wardrobe', unit: 'sqft', rate: 1400 },
+      { id: 'o_loft', sectionId: 'other_bed', name: 'Bedroom Loft', unit: 'sqft', rate: 950 },
+      { id: 'o_bed', sectionId: 'other_bed', name: 'Storage Bed', unit: 'sqft', rate: 1250 },
+      { id: 'o_study', sectionId: 'other_bed', name: 'Study Table & Bookshelf', unit: 'sqft', rate: 1300 },
+      { id: 'o_pelmet', sectionId: 'other_bed', name: 'Bedroom Curtain Pelmet', unit: 'rft', rate: 450 },
+
+      // 6. Bathroom & Utility
+      { id: 'b_vanity', sectionId: 'bath_util', name: 'Bathroom Vanity Unit', unit: 'sqft', rate: 1650 },
+      { id: 'b_mirror', sectionId: 'bath_util', name: 'Mirror Storage Cabinet', unit: 'sqft', rate: 1350 },
+      { id: 'b_utility', sectionId: 'bath_util', name: 'Utility / Washing Machine Storage', unit: 'sqft', rate: 1300 },
+
+      // 7. General / Full Flat
+      { id: 'g_ceiling', sectionId: 'general', name: 'Full Flat False Ceiling (POP/Gypsum)', unit: 'sqft', rate: 110 },
+      { id: 'g_painting', sectionId: 'general', name: 'Painting / Luster / Royal', unit: 'sqft', rate: 35 },
+      { id: 'g_polish', sectionId: 'general', name: 'PU / Melamine Polish', unit: 'sqft', rate: 180 },
+      { id: 'g_glass', sectionId: 'general', name: 'Glass Partition / Profile Door', unit: 'sqft', rate: 950 }
+    ];
+
+    const unitTextMap = { sqft: 'sq.ft', nos: 'Nos.', rft: 'Rft' };
+
+    let sections = [];
+    let catalog = [];
+    let quoteItems = [];
+    let savedQuotes = [];
+    let activeQuoteId = null;
+    let bizInfo = { name: '', phone: '' };
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function init() {
+      try {
+        const storedSec = localStorage.getItem('interior_sections_v4');
+        sections = storedSec ? JSON.parse(storedSec) : JSON.parse(JSON.stringify(defaultSections));
+        if (!Array.isArray(sections) || sections.length === 0) sections = JSON.parse(JSON.stringify(defaultSections));
+
+        const storedCat = localStorage.getItem('interior_catalog_v4');
+        catalog = storedCat ? JSON.parse(storedCat) : JSON.parse(JSON.stringify(defaultCatalog));
+        if (!Array.isArray(catalog) || catalog.length === 0) catalog = JSON.parse(JSON.stringify(defaultCatalog));
+
+        const storedBiz = localStorage.getItem('interior_biz_v4');
+        if (storedBiz) bizInfo = JSON.parse(storedBiz);
+
+        const storedQuotes = localStorage.getItem('interior_saved_quotes_v5');
+        savedQuotes = storedQuotes ? JSON.parse(storedQuotes) : [];
+        if (!Array.isArray(savedQuotes)) savedQuotes = [];
+      } catch (e) {
+        sections = JSON.parse(JSON.stringify(defaultSections));
+        catalog = JSON.parse(JSON.stringify(defaultCatalog));
+        savedQuotes = [];
+      }
+
+      document.getElementById('bizName').value = bizInfo.name || '';
+      document.getElementById('bizPhone').value = bizInfo.phone || '';
+      applyBizHeader();
+      renderSavedQuotesDropdown();
+      renderSectionDropdowns();
+      renderCatalogManager();
+      renderWorkDropdown();
+      onWorkItemChange();
+    }
+
+    // ---------- PREVIOUS WORK / SAVED QUOTATIONS ----------
+    function persistSavedQuotes() {
+      try {
+        localStorage.setItem('interior_saved_quotes_v5', JSON.stringify(savedQuotes));
+      } catch (e) {}
+    }
+
+    function computeCurrentGrandTotal() {
+      const subTotal = quoteItems.reduce((sum, it) => sum + it.amount, 0);
+      const extra = parseFloat(document.getElementById('extraCharges').value) || 0;
+      const gstEnabled = document.getElementById('gstCheck').checked;
+      const taxable = subTotal + extra;
+      const gst = gstEnabled ? Math.round(taxable * 0.18) : 0;
+      return taxable + gst;
+    }
+
+    function renderSavedQuotesDropdown() {
+      const sel = document.getElementById('savedQuotesSelect');
+      let html = `<option value="">-- New / Current Quote (${savedQuotes.length} Saved) --</option>`;
+      savedQuotes.forEach(q => {
+        const client = q.clientName || 'Unnamed Client';
+        const loc = q.siteLocation ? ` — ${q.siteLocation}` : '';
+        const total = '₹' + (q.grandTotal || 0).toLocaleString('en-IN');
+        html += `<option value="${escapeHtml(q.id)}">${escapeHtml(client + loc)} | ${total} (${escapeHtml(q.date)})</option>`;
+      });
+      sel.innerHTML = html;
+      sel.value = activeQuoteId || '';
+
+      const delBtn = document.getElementById('delQuoteBtn');
+      const badge = document.getElementById('loadedBadge');
+      delBtn.style.display = activeQuoteId ? 'inline-block' : 'none';
+      badge.style.display = activeQuoteId ? 'inline-block' : 'none';
+    }
+
+    function saveCurrentQuote() {
+      if (quoteItems.length === 0) {
+        alert('Add at least one work item before saving the quotation.');
+        return;
+      }
+
+      const clientName = document.getElementById('clientName').value.trim() || 'Unnamed Client';
+      const siteLocation = document.getElementById('siteLocation').value.trim();
+      const extraCharges = parseFloat(document.getElementById('extraCharges').value) || 0;
+      const gstEnabled = document.getElementById('gstCheck').checked;
+      const grandTotal = computeCurrentGrandTotal();
+      const dateStr = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: '2-digit' });
+
+      const snapshot = {
+        id: activeQuoteId || ('q_' + Date.now()),
+        clientName,
+        siteLocation,
+        extraCharges,
+        gstEnabled,
+        grandTotal,
+        date: dateStr,
+        items: JSON.parse(JSON.stringify(quoteItems))
+      };
+
+      const existingIdx = savedQuotes.findIndex(q => q.id === snapshot.id);
+      if (existingIdx >= 0) {
+        savedQuotes[existingIdx] = snapshot;
+      } else {
+        savedQuotes.unshift(snapshot);
+      }
+
+      activeQuoteId = snapshot.id;
+      persistSavedQuotes();
+      renderSavedQuotesDropdown();
+
+      const btn = document.getElementById('saveQuoteBtn');
+      const oldText = btn.innerText;
+      btn.innerText = '✓ Saved!';
+      setTimeout(() => { btn.innerText = oldText; }, 1400);
+    }
+
+    function loadSelectedQuote() {
+      const selId = document.getElementById('savedQuotesSelect').value;
+      if (!selId) {
+        startNewQuote();
+        return;
+      }
+      const q = savedQuotes.find(item => item.id === selId);
+      if (!q) return;
+
+      activeQuoteId = q.id;
+      document.getElementById('clientName').value = q.clientName === 'Unnamed Client' ? '' : (q.clientName || '');
+      document.getElementById('siteLocation').value = q.siteLocation || '';
+      document.getElementById('extraCharges').value = q.extraCharges || 0;
+      document.getElementById('gstCheck').checked = !!q.gstEnabled;
+      quoteItems = JSON.parse(JSON.stringify(q.items || []));
+
+      updateClientMeta();
+      renderBOQ();
+      renderSavedQuotesDropdown();
+    }
+
+    function startNewQuote() {
+      activeQuoteId = null;
+      quoteItems = [];
+      document.getElementById('clientName').value = '';
+      document.getElementById('siteLocation').value = '';
+      document.getElementById('extraCharges').value = 0;
+      document.getElementById('gstCheck').checked = false;
+      updateClientMeta();
+      renderBOQ();
+      renderSavedQuotesDropdown();
+    }
+
+    function deleteActiveQuote() {
+      if (!activeQuoteId) return;
+      const q = savedQuotes.find(item => item.id === activeQuoteId);
+      if (!confirm(`Delete saved quotation for "${q ? q.clientName : 'this client'}"?`)) return;
+      savedQuotes = savedQuotes.filter(item => item.id !== activeQuoteId);
+      persistSavedQuotes();
+      startNewQuote();
+    }
+
+    // ---------- CATALOG & SECTIONS ----------
+    function saveData() {
+      try {
+        localStorage.setItem('interior_sections_v4', JSON.stringify(sections));
+        localStorage.setItem('interior_catalog_v4', JSON.stringify(catalog));
+      } catch (e) {}
+      showToast();
+    }
+
+    function saveBizInfo() {
+      bizInfo.name = document.getElementById('bizName').value.trim();
+      bizInfo.phone = document.getElementById('bizPhone').value.trim();
+      try {
+        localStorage.setItem('interior_biz_v4', JSON.stringify(bizInfo));
+      } catch (e) {}
+      applyBizHeader();
+      showToast();
+    }
+
+    function resetDefaults() {
+      if (!confirm('Reset all sections and items back to the clean default list? (Your saved quotes will stay safe)')) return;
+      sections = JSON.parse(JSON.stringify(defaultSections));
+      catalog = JSON.parse(JSON.stringify(defaultCatalog));
+      saveData();
+      renderSectionDropdowns();
+      renderCatalogManager();
+      renderWorkDropdown();
+      onWorkItemChange();
+    }
+
+    function applyBizHeader() {
+      document.getElementById('headerTitle').innerText = bizInfo.name
+        ? bizInfo.name.toUpperCase() + ' — QUOTATION'
+        : 'INTERIOR QUOTATION ESTIMATOR';
+      document.getElementById('headerSub').innerText = bizInfo.phone
+        ? 'Contact: ' + bizInfo.phone
+        : 'Section-Wise All-Inclusive Rate Calculator';
+    }
+
+    function showToast() {
+      const toast = document.getElementById('saveToast');
+      toast.style.display = 'inline';
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { toast.style.display = 'none'; }, 1600);
+    }
+
+    function toggleManager(forceOpen = false) {
+      const panel = document.getElementById('managerPanel');
+      const btn = document.getElementById('manageBtn');
+      const isHidden = panel.style.display === 'none' || panel.style.display === '';
+      const shouldOpen = forceOpen ? true : isHidden;
+      panel.style.display = shouldOpen ? 'block' : 'none';
+      btn.classList.toggle('active', shouldOpen);
+    }
+
+    function openQuickAdd() {
+      toggleManager(true);
+      const activeSec = document.getElementById('sectionFilter').value;
+      if (activeSec !== 'all') {
+        document.getElementById('newItemSection').value = activeSec;
+      }
+      const inp = document.getElementById('newItemName');
+      inp.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      inp.focus();
+    }
+
+    function renderSectionDropdowns() {
+      const secFilter = document.getElementById('sectionFilter');
+      const prevFilter = secFilter.value || 'all';
+      secFilter.innerHTML = `<option value="all">All Sections (Grouped in Order)</option>` +
+        sections.map((s, idx) => `<option value="${escapeHtml(s.id)}">${idx + 1}. ${escapeHtml(s.name)}</option>`).join('');
+      if (prevFilter === 'all' || sections.some(s => s.id === prevFilter)) secFilter.value = prevFilter;
+
+      const newItemSec = document.getElementById('newItemSection');
+      const prevNewSec = newItemSec.value;
+      newItemSec.innerHTML = sections.map((s, idx) =>
+        `<option value="${escapeHtml(s.id)}">${idx + 1}. ${escapeHtml(s.name)}</option>`
+      ).join('');
+      if (sections.some(s => s.id === prevNewSec)) newItemSec.value = prevNewSec;
+
+      const mgrFilter = document.getElementById('managerSecFilter');
+      const prevMgr = mgrFilter.value || 'all';
+      mgrFilter.innerHTML = `<option value="all">Show All Sections</option>` +
+        sections.map((s, idx) => `<option value="${escapeHtml(s.id)}">${idx + 1}. ${escapeHtml(s.name)}</option>`).join('');
+      if (prevMgr === 'all' || sections.some(s => s.id === prevMgr)) mgrFilter.value = prevMgr;
+    }
+
+    function addCustomSection() {
+      const inp = document.getElementById('newSectionName');
+      const name = inp.value.trim();
+      if (!name) return;
+      const newSecId = 'sec_' + Date.now();
+      sections.push({ id: newSecId, name });
+      inp.value = '';
+      saveData();
+      renderSectionDropdowns();
+      document.getElementById('newItemSection').value = newSecId;
+      renderCatalogManager();
+      renderWorkDropdown();
+    }
+
+    function renderCatalogManager() {
+      const box = document.getElementById('catalogList');
+      const filterSec = document.getElementById('managerSecFilter').value || 'all';
+      const targetSections = filterSec === 'all' ? sections : sections.filter(s => s.id === filterSec);
+
+      let html = '';
+      targetSections.forEach((sec) => {
+        const secIndex = sections.findIndex(s => s.id === sec.id);
+        const secItems = catalog.map((item, idx) => ({ item, idx })).filter(x => x.item.sectionId === sec.id);
+
+        html += `<div class="cat-sec-heading">${secIndex + 1}. ${escapeHtml(sec.name)} (${secItems.length})</div>`;
+        if (secItems.length === 0) {
+          html += `<div style="color:var(--muted); font-size:12px; padding:4px 8px 8px;">No items in this section yet.</div>`;
+        } else {
+          secItems.forEach(({ item, idx }) => {
+            const secOptions = sections.map(s =>
+              `<option value="${escapeHtml(s.id)}" ${s.id === item.sectionId ? 'selected' : ''}>${escapeHtml(s.name)}</option>`
+            ).join('');
+
+            html += `
+              <div class="catalog-row">
+                <input type="text" value="${escapeHtml(item.name)}" onchange="updateCatalogItem(${idx}, 'name', this.value)" />
+                <select onchange="updateCatalogItem(${idx}, 'sectionId', this.value)" title="Move to Section">${secOptions}</select>
+                <select onchange="updateCatalogItem(${idx}, 'unit', this.value)">
+                  <option value="sqft" ${item.unit === 'sqft' ? 'selected' : ''}>Sq.Ft</option>
+                  <option value="rft" ${item.unit === 'rft' ? 'selected' : ''}>Running Ft</option>
+                  <option value="nos" ${item.unit === 'nos' ? 'selected' : ''}>Per Piece</option>
+                </select>
+                <input type="number" value="${item.rate}" min="0" onchange="updateCatalogItem(${idx}, 'rate', this.value)" />
+                <button class="del-btn" onclick="deleteCatalogItem(${idx})" title="Delete Item">X</button>
+              </div>
+            `;
+          });
+        }
+      });
+
+      box.innerHTML = html;
+    }
+
+    function renderWorkDropdown(selectItemId = null) {
+      const sel = document.getElementById('workType');
+      const secFilter = document.getElementById('sectionFilter').value;
+      const prev = selectItemId || sel.value;
+
+      let html = '';
+      if (secFilter === 'all') {
+        sections.forEach((sec, sIdx) => {
+          const secItems = catalog.filter(c => c.sectionId === sec.id);
+          if (secItems.length > 0) {
+            html += `<optgroup label="${sIdx + 1}. ${escapeHtml(sec.name)}">`;
+            secItems.forEach(item => {
+              html += `<option value="${escapeHtml(item.id)}">${escapeHtml(item.name)}</option>`;
+            });
+            html += `</optgroup>`;
+          }
+        });
+      } else {
+        const secItems = catalog.filter(c => c.sectionId === secFilter);
+        if (secItems.length === 0) {
+          html = `<option value="">-- No items yet (click + New) --</option>`;
+        } else {
+          html = secItems.map(item =>
+            `<option value="${escapeHtml(item.id)}">${escapeHtml(item.name)}</option>`
+          ).join('');
+        }
+      }
+
+      sel.innerHTML = html;
+      if (prev && Array.from(sel.options).some(o => o.value === prev)) {
+        sel.value = prev;
+      }
+    }
+
+    function onSectionFilterChange() {
+      renderWorkDropdown();
+      onWorkItemChange();
+    }
+
+    function addCatalogItem() {
+      const secId = document.getElementById('newItemSection').value;
+      const nameEl = document.getElementById('newItemName');
+      const unitEl = document.getElementById('newItemUnit');
+      const rateEl = document.getElementById('newItemRate');
+
+      const name = nameEl.value.trim();
+      const unit = unitEl.value;
+      const rate = parseFloat(rateEl.value) || 0;
+
+      if (!name) {
+        alert('Please enter a work item name.');
+        nameEl.focus();
+        return;
+      }
+
+      const newId = 'item_' + Date.now();
+      catalog.push({ id: newId, sectionId: secId, name, unit, rate });
+      saveData();
+
+      nameEl.value = '';
+      rateEl.value = '';
+      renderCatalogManager();
+
+      const activeFilter = document.getElementById('sectionFilter').value;
+      if (activeFilter !== 'all' && activeFilter !== secId) {
+        document.getElementById('sectionFilter').value = secId;
+      }
+      renderWorkDropdown(newId);
+      onWorkItemChange();
+    }
+
+    function updateCatalogItem(index, field, value) {
+      if (field === 'rate') {
+        catalog[index].rate = parseFloat(value) || 0;
+      } else if (field === 'name') {
+        catalog[index].name = value.trim() || catalog[index].name;
+      } else {
+        catalog[index][field] = value;
+      }
+      saveData();
+      renderCatalogManager();
+      renderWorkDropdown(document.getElementById('workType').value);
+      onWorkItemChange();
+    }
+
+    function deleteCatalogItem(index) {
+      if (catalog.length <= 1) {
+        alert('At least one work item must remain.');
+        return;
+      }
+      catalog.splice(index, 1);
+      saveData();
+      renderCatalogManager();
+      renderWorkDropdown();
+      onWorkItemChange();
+    }
+
+    function onWorkItemChange() {
+      const selectedId = document.getElementById('workType').value;
+      const item = catalog.find(c => c.id === selectedId);
+      if (!item) {
+        document.getElementById('itemRate').value = 0;
+        updateLivePreview();
+        return;
+      }
+
+      document.getElementById('unitMode').value = item.unit;
+      document.getElementById('itemRate').value = item.rate;
+
+      if (item.unit === 'nos') {
+        document.getElementById('dim1').value = 1;
+      } else if (item.unit === 'rft') {
+        document.getElementById('dim1').value = 10;
+      } else {
+        document.getElementById('dim1').value = 7;
+        document.getElementById('dim2').value = item.sectionId === 'entry' && item.id.includes('door') ? 3 : 8;
+      }
+      updateMeasurementFields();
+    }
+
+    function updateMeasurementFields() {
+      const unit = document.getElementById('unitMode').value;
+      const dim1Label = document.getElementById('dim1Label');
+      const dim2Wrap = document.getElementById('dim2Wrap');
+      const rateLabel = document.getElementById('rateLabel');
+      const measureRow = document.getElementById('measureRow');
+
+      if (unit === 'sqft') {
+        dim1Label.innerText = 'Width / Length (ft)';
+        dim2Wrap.style.display = 'block';
+        measureRow.style.gridTemplateColumns = '1fr 1fr';
+        rateLabel.innerText = 'Your Rate (₹ / sq.ft)';
+      } else if (unit === 'rft') {
+        dim1Label.innerText = 'Running Length (ft)';
+        dim2Wrap.style.display = 'none';
+        measureRow.style.gridTemplateColumns = '1fr';
+        rateLabel.innerText = 'Your Rate (₹ / Rft)';
+      } else {
+        dim1Label.innerText = 'Quantity (Nos. / Pieces)';
+        dim2Wrap.style.display = 'none';
+        measureRow.style.gridTemplateColumns = '1fr';
+        rateLabel.innerText = 'Your Rate (₹ / Piece)';
+      }
+      updateLivePreview();
+    }
+
+    function updateLivePreview() {
+      const unit = document.getElementById('unitMode').value;
+      const d1 = parseFloat(document.getElementById('dim1').value) || 0;
+      const d2 = parseFloat(document.getElementById('dim2').value) || 0;
+      const rate = parseFloat(document.getElementById('itemRate').value) || 0;
+
+      const qty = unit === 'sqft' ? +(d1 * d2).toFixed(2) : +d1.toFixed(2);
+      const amount = Math.round(qty * rate);
+
+      document.getElementById('previewQty').innerText = `${qty} ${unitTextMap[unit]}`;
+      document.getElementById('previewAmount').innerText = '₹' + amount.toLocaleString('en-IN');
+    }
+
+    function updateClientMeta() {
+      const name = document.getElementById('clientName').value.trim();
+      const loc = document.getElementById('siteLocation').value.trim();
+      const meta = document.getElementById('clientMeta');
+      let parts = [];
+      if (name) parts.push(`<strong>Client:</strong> ${escapeHtml(name)}`);
+      if (loc) parts.push(`<strong>Site:</strong> ${escapeHtml(loc)}`);
+      parts.push(`<strong>Date:</strong> ${new Date().toLocaleDateString('en-IN')}`);
+      meta.innerHTML = parts.join(' &nbsp;|&nbsp; ');
+    }
+
+    function addQuoteItem() {
+      const selectedId = document.getElementById('workType').value;
+      const catItem = catalog.find(c => c.id === selectedId);
+      if (!catItem) return;
+
+      const desc = document.getElementById('itemDesc').value.trim();
+      const unit = document.getElementById('unitMode').value;
+      const d1 = parseFloat(document.getElementById('dim1').value) || 0;
+      const d2 = parseFloat(document.getElementById('dim2').value) || 0;
+      const rate = parseFloat(document.getElementById('itemRate').value) || 0;
+
+      if (d1 <= 0 || (unit === 'sqft' && d2 <= 0)) return;
+
+      const qty = unit === 'sqft' ? +(d1 * d2).toFixed(2) : +d1.toFixed(2);
+      const sizeText = unit === 'sqft'
+        ? `${d1}ft × ${d2}ft`
+        : (unit === 'rft' ? `${d1} Running ft` : `${d1} Piece(s)`);
+      const amount = Math.round(qty * rate);
+
+      quoteItems.push({
+        id: Date.now(),
+        sectionId: catItem.sectionId,
+        title: catItem.name,
+        desc,
+        unit,
+        unitLabel: unitTextMap[unit],
+        sizeText,
+        qty,
+        rate,
+        amount
+      });
+
+      document.getElementById('itemDesc').value = '';
+      updateClientMeta();
+      renderBOQ();
+    }
+
+    function removeQuoteItem(id) {
+      quoteItems = quoteItems.filter(i => i.id !== id);
+      renderBOQ();
+    }
+
+    function clearQuoteItemsOnly() {
+      quoteItems = [];
+      document.getElementById('extraCharges').value = 0;
+      document.getElementById('gstCheck').checked = false;
+      renderBOQ();
+    }
+
+    function getGroupedQuoteSections() {
+      const grouped = [];
+      sections.forEach(sec => {
+        const list = quoteItems.filter(it => it.sectionId === sec.id);
+        if (list.length > 0) {
+          const secTotal = list.reduce((s, it) => s + it.amount, 0);
+          grouped.push({ sec, list, secTotal });
+        }
+      });
+      const knownIds = new Set(sections.map(s => s.id));
+      const extras = quoteItems.filter(it => !knownIds.has(it.sectionId));
+      if (extras.length > 0) {
+        grouped.push({
+          sec: { id: 'other', name: 'Other Works' },
+          list: extras,
+          secTotal: extras.reduce((s, it) => s + it.amount, 0)
+        });
+      }
+      return grouped;
+    }
+
+    function renderBOQ() {
+      const tbody = document.getElementById('boqBody');
+      const grouped = getGroupedQuoteSections();
+
+      if (quoteItems.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" style="color:var(--muted); text-align:center; padding:20px;">Add items from the left or open a quote from Previous Work</td></tr>';
+      } else {
+        let rowsHtml = '';
+        grouped.forEach(group => {
+          rowsHtml += `
+            <tr class="sec-group-row">
+              <td colspan="3">${escapeHtml(group.sec.name)}</td>
+              <td class="num">₹${group.secTotal.toLocaleString('en-IN')}</td>
+              <td class="no-print"></td>
+            </tr>
+          `;
+          group.list.forEach(it => {
+            rowsHtml += `
+              <tr>
+                <td>
+                  <strong>${escapeHtml(it.title)}</strong>${it.desc ? ' — ' + escapeHtml(it.desc) : ''}
+                  <div style="color:var(--muted); font-size:11px;">${escapeHtml(it.sizeText)}</div>
+                </td>
+                <td class="num">${it.qty} ${it.unitLabel}</td>
+                <td class="num">₹${it.rate.toLocaleString('en-IN')}</td>
+                <td class="num"><strong>₹${it.amount.toLocaleString('en-IN')}</strong></td>
+                <td class="no-print"><button class="del-btn" onclick="removeQuoteItem(${it.id})">X</button></td>
+              </tr>
+            `;
+          });
+        });
+        tbody.innerHTML = rowsHtml;
+      }
+
+      const subTotal = quoteItems.reduce((sum, it) => sum + it.amount, 0);
+      const extra = parseFloat(document.getElementById('extraCharges').value) || 0;
+      const gstEnabled = document.getElementById('gstCheck').checked;
+      const taxable = subTotal + extra;
+      const gst = gstEnabled ? Math.round(taxable * 0.18) : 0;
+      const grandTotal = taxable + gst;
+
+      document.getElementById('totalCount').innerText = `${quoteItems.length} item${quoteItems.length === 1 ? '' : 's'}`;
+      document.getElementById('subTotal').innerText = '₹' + subTotal.toLocaleString('en-IN');
+      document.getElementById('extraPrintRow').style.display = extra > 0 ? 'flex' : 'none';
+      document.getElementById('extraPrintVal').innerText = '₹' + extra.toLocaleString('en-IN');
+      document.getElementById('gstAmount').innerText = '₹' + gst.toLocaleString('en-IN');
+      document.getElementById('grandTotal').innerText = '₹' + grandTotal.toLocaleString('en-IN');
+    }
+
+    function copyWhatsAppQuote() {
+      if (quoteItems.length === 0) return;
+      const name = document.getElementById('clientName').value.trim();
+      const loc = document.getElementById('siteLocation').value.trim();
+      const extra = parseFloat(document.getElementById('extraCharges').value) || 0;
+      const gstEnabled = document.getElementById('gstCheck').checked;
+      const grouped = getGroupedQuoteSections();
+
+      let text = bizInfo.name
+        ? `*${bizInfo.name.toUpperCase()} — QUOTATION*\n`
+        : `*INTERIOR WORK QUOTATION*\n`;
+      if (bizInfo.phone) text += `Contact: ${bizInfo.phone}\n`;
+      if (name) text += `Client: ${name}\n`;
+      if (loc) text += `Location: ${loc}\n`;
+      text += `========================\n`;
+
+      grouped.forEach((group, gIdx) => {
+        text += `\n*${gIdx + 1}. ${group.sec.name.toUpperCase()}* (₹${group.secTotal.toLocaleString('en-IN')})\n`;
+        group.list.forEach(it => {
+          const label = it.desc ? `${it.title} (${it.desc})` : it.title;
+          text += `• ${label}: ${it.sizeText} (${it.qty} ${it.unitLabel}) × ₹${it.rate.toLocaleString('en-IN')} = *₹${it.amount.toLocaleString('en-IN')}*\n`;
+        });
+      });
+
+      text += `\n========================\n`;
+      if (extra > 0) text += `Extra Charges: ₹${extra.toLocaleString('en-IN')}\n`;
+      if (gstEnabled) text += `GST (18%): ${document.getElementById('gstAmount').innerText}\n`;
+      text += `*FINAL ESTIMATED TOTAL: ${document.getElementById('grandTotal').innerText}*`;
+
+      navigator.clipboard.writeText(text);
+      alert('Section-Wise WhatsApp Quotation Copied!');
+    }
+
+    init();
+  </script>
+</body>
+</html>
